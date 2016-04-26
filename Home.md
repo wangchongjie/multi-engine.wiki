@@ -252,18 +252,18 @@ TaskContext.attachThreadLocal(MyThreadLocal.instance());
     }
 
 ## 5.1最佳实践
-1)	业务场景为单机并行处理，则只引入multi-task组件。
-2)	业务场景为分布式并行处理，则建议multi-task、multi-engine、cluster-support一起使用。
-3)	无Zookeeper的基础设施，但需分布式并行处理，则建议使用multi-task、multi-engine。
-4.	程序测试
+*1)	业务场景为单机并行处理，则只引入multi-task组件。
+*2)	业务场景为分布式并行处理，则建议multi-task、multi-engine、cluster-support一起使用。
+*3)	无Zookeeper的基础设施，但需分布式并行处理，则建议使用multi-task、multi-engine。
+# 4.	程序测试
 对multi-task、multi-engine、cluster-support三个组件进行独立或组装测试。
 ## 4.1 测试考虑
 测试代码可参考对应组件的test目录，有相应的测试case。已对多线程或多进程的同构或异构计算，集群支持等进行了较为充分的测试。
 
-λ	性能：组件提供并行处理支持，串行改并行后理论上性能会有明显提升。
-λ	伸缩性：支持集群横向扩展，弹性伸缩。
-λ	扩展性：框架预留扩展接口，支持自定义功能扩展。
-λ	可用性（HA）：框架保障元信息同步或服务发现、健康检测等，内部实现HA切换。
+*	性能：组件提供并行处理支持，串行改并行后理论上性能会有明显提升。
+*	伸缩性：支持集群横向扩展，弹性伸缩。
+*	扩展性：框架预留扩展接口，支持自定义功能扩展。
+*	可用性（HA）：框架保障元信息同步或服务发现、健康检测等，内部实现HA切换。
 # 5.	改进升级
 1、	硬件资源探测及反馈。
 2、	更多计算模型的支持。
