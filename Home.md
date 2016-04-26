@@ -48,12 +48,12 @@ Cluster-support组件是multi-engine的功能扩展，为multi-engine提供第�
 通信协议层，组件为了尽量减少网络开销，降低协议头负载，自定义了一套字节传输协议，packHead+protostuff/protobuf/json。同时也支持NsHead协议，或扩展定制其它协议。
 
 框架的设计初衷是，尽量不改变用户的编程习惯（少侵入），使得用户轻松开发并行化的业务代码，提升改善系统的性能。
-3.	使用方式
+## 3.	使用方式
 为了快速了解multi-engine如何使用，我们来做一个简单的hello world。
-4.1 准备工作
+### 4.1 准备工作
 服务应用方需要依赖multi-task、multi-engine、cluster-support，该模块见github的相关目录：
 
-4.1.1 配置maven
+### 4.1.1 配置maven
 业务应用方需要依赖multi-task、multi-engine、cluster-support等模块（按需所取），该模块用maven进行源代码管理，在pom.xml中加入dependency：
 
 		<dependency>
@@ -93,7 +93,7 @@ Cluster-support组件是multi-engine的功能扩展，为multi-engine提供第�
 [INFO]       \- org.hamcrest:hamcrest-library:jar:1.1:test
 
 Multi-engine、cluster-support的依赖Jar不一一列举，可以mvn dependency:tree命令分析。
-4.1.2 配置线程资源
+### 4.1.2 配置线程资源
 Multi-task如无特殊需求，可以零配置，组件会根据系统环境自动设置相关变量。如需自定义指定，可参考配置如下：
 
 <bean name="xmlThreadPoolConfig" class="com.baidu.unbiz.multitask.constants.XmlThreadPoolConfig">
@@ -108,7 +108,7 @@ Multi-task如无特殊需求，可以零配置，组件会根据系统环境自�
     <constructor-arg ref="xmlThreadPoolConfig"/>
 </bean>
 
-4.1.3 配置服务地址及本地服务端口
+### 4.1.3 配置服务地址及本地服务端口
 若选用multi-engine模块，需配置task服务地址及本机暴露的接口，相关配置如下：
 
 <bean name="endpointSupervisor" class="com.baidu.unbiz.multiengine.endpoint.supervisor.DefaultEndpointSupervisor"
@@ -118,7 +118,7 @@ Multi-task如无特殊需求，可以零配置，组件会根据系统环境自�
 </bean>
 
 其中，serverHost为集群所有机器的ip和端口（含本机）。exportPort为本机器实例对外暴露的接口。缺省的终端管理DefaultEndpointSupervisor是通过heartbeat和gossip同步集群信息的。
-4.1.4 Cluster-support配置
+### 4.1.4 Cluster-support配置
 若选用cluster-support模块，需配置ClusterEndpointSupervisor和zoo.cfg，相关配置如下：
 
    <bean name="endpointSupervisor" class="com.baidu.unbiz.multiengine.cluster.endpoint.supervisor.ClusterEndpointSupervisor"
@@ -135,14 +135,14 @@ clientPort=8701
 clientPortAddress=xx.xx.xx.xx
 server.1=localhost:2888:3888
 
-4.1.4 配置logback
+### 4.1.4 配置logback
 Multi-engine推荐使用logback作为日志组件，在logback.xml中加入如下配置，默认level=”INFO”，如想打开multi-engine的debug模式可以设置level=”DEBUG”。
 
 	<logger name="com.baidu.unbiz.multiengine" level="INFO" additivity="true">
 	</logger> 
-4.2 应用方业务开发
+## 4.2 应用方业务开发
 应用方demo代码，可以参考各模块的test目录：com.baidu.unbiz.*.demo.test。
-4.2.1 service上通过注解定义task
+### 4.2.1 service上通过注解定义task
 1、在普通service类上打@TaskService注解，在需要定义为并行组件的方法上打@TaskBean注解，其中属性为task的名称。即完成并行task的定义。
 @TaskService
 public class DevicePlanStatServiceImpl implements DevicePlanStatService {
@@ -172,7 +172,7 @@ public class ExplicitDefTask
         return null;
     }
 }
-4.2.2 应用定义的task并行处理
+### 4.2.2 应用定义的task并行处理
 并行task定义完成后，上层应用代码示例如下：
 
  @Resource(name = "simpleParallelExePool")
@@ -194,7 +194,7 @@ public class ExplicitDefTask
     }
 
 此处，deviceStatFetcher、deviceUvFetcher两个task会并行执行，本质上是隐式执行了DevicePlanStatServiceImpl的被@TaskBean注解的两个方法。
-4.2.3 Fork-Join模式支持
+### 4.2.3 Fork-Join模式支持
 对于同构计算，multi-task 、multi-engine非常友好地支持了Fork-Join，示例代码如下：
 
 public void testParallelForkJoinFetch() {
@@ -225,12 +225,12 @@ public void testParallelForkJoinFetch() {
     List<DeviceViewItem> result = parallelExePool.submit(taskPair, forkJoin);
     Assert.notEmpty(result);
 }
-4.2.4 ThreadLocal支持
+### 4.2.4 ThreadLocal支持
 Multi-task的执行task缺省情况下会忽略ThreadLocal，如果需要用ThreadLocal进行参数传递，可以做如下配置：
 
 TaskContext.attachThreadLocal(MyThreadLocal.instance());
 
-4.2.5分布式Task执行
+### 4.2.5分布式Task执行
 以上示例代码均是单机多线程执行，若要分布式多进程执行，只需用new DisTaskPair()替代new TaskPair()即可。单机与分布式共享一套API，并且可以混合执行（既有TaskPair又有DisTaskPair）。 
 
     @Resource(name = "distributedParallelExePool")
@@ -251,30 +251,30 @@ TaskContext.attachThreadLocal(MyThreadLocal.instance());
         Assert.notEmpty(uv);
     }
 
-5.1最佳实践
+## 5.1最佳实践
 1)	业务场景为单机并行处理，则只引入multi-task组件。
 2)	业务场景为分布式并行处理，则建议multi-task、multi-engine、cluster-support一起使用。
 3)	无Zookeeper的基础设施，但需分布式并行处理，则建议使用multi-task、multi-engine。
 4.	程序测试
 对multi-task、multi-engine、cluster-support三个组件进行独立或组装测试。
-4.1 测试考虑
+## 4.1 测试考虑
 测试代码可参考对应组件的test目录，有相应的测试case。已对多线程或多进程的同构或异构计算，集群支持等进行了较为充分的测试。
 
 λ	性能：组件提供并行处理支持，串行改并行后理论上性能会有明显提升。
 λ	伸缩性：支持集群横向扩展，弹性伸缩。
 λ	扩展性：框架预留扩展接口，支持自定义功能扩展。
 λ	可用性（HA）：框架保障元信息同步或服务发现、健康检测等，内部实现HA切换。
-5.	改进升级
+# 5.	改进升级
 1、	硬件资源探测及反馈。
 2、	更多计算模型的支持。
 3、	其它…
-6.	附录
-6.1 生产环境实战效果
+# 6.	附录
+## 6.1 生产环境实战效果
 线上生产环境的cpu核数较多，以线上某报表服务的机器为例，有24个处理器：
 
 该报表请求会查4份数据，分别耗时：18ms、28ms、29ms、31ms，总时间为106ms。但应用并行化组件multi-task后，仅耗时32ms即完成了该次请求。
 
-6.2 Amdahl加速定律
+## 6.2 Amdahl加速定律
 S = 1 / ( 1 – a + a / n )
 S:  并行处理效果的加速比
 a:   并行计算部分所占比例
