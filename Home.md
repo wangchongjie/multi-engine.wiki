@@ -1,6 +1,4 @@
-Welcome to the multi-engine wiki!
-
-并行计算组件multi-engine说明文档
+# 并行计算组件multi-engine使用说明
 
 
 目录
@@ -127,35 +125,15 @@ Multi-task如无特殊需求，可以零配置，组件会根据系统环境自�
       init-method="init" destroy-method="stop">
     <property name="exportPort" value="8801;8802"/>
 </bean>
-# The number of milliseconds of each tick
+
 
 tickTime=2000
-# The number of ticks that the initial 
-# synchronization phase can take
 initLimit=10
-# The number of ticks that can pass between 
-# sending a request and getting an acknowledgement
 syncLimit=5
-# the directory where the snapshot is stored.
-# do not use /tmp for storage, /tmp here is just 
-# example sakes.
 dataDir=/tmp/zookeeper
-# the port at which the clients will connect
 clientPort=8701
 clientPortAddress=xx.xx.xx.xx
-#
-# Be sure to read the maintenance section of the 
-# administrator guide before turning on autopurge.
-#
-# http://zookeeper.apache.org/doc/current/zookeeperAdmin.html#sc_maintenance
-#
-# The number of snapshots to retain in dataDir
-#autopurge.snapRetainCount=3
-# Purge task interval in hours
-# Set to "0" to disable auto purge feature
-autopurge.purgeInterval=0
 server.1=localhost:2888:3888
-
 
 4.1.4 配置logback
 Multi-engine推荐使用logback作为日志组件，在logback.xml中加入如下配置，默认level=”INFO”，如想打开multi-engine的debug模式可以设置level=”DEBUG”。
