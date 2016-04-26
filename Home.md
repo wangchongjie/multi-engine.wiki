@@ -55,7 +55,7 @@ Cluster-support组件是multi-engine的功能扩展，为multi-engine提供第�
 
 ### 4.1.1 配置maven
 业务应用方需要依赖multi-task、multi-engine、cluster-support等模块（按需所取），该模块用maven进行源代码管理，在pom.xml中加入dependency：
-
+```xml
 		<dependency>
 			<groupId>com.baidu.unbiz</groupId>
 			<artifactId>multi-task</artifactId>
@@ -71,7 +71,7 @@ Cluster-support组件是multi-engine的功能扩展，为multi-engine提供第�
 			<artifactId>cluster-support</artifactId>
 			<version>1.0.0</version>
 		</dependency>
-
+```
 通过mvn dependency:tree命令分析，multi-task依赖以下三方库：
 [INFO] com.baidu.unbiz:multi-task:jar:1.0.1
 [INFO] +- commons-lang:commons-lang:jar:2.4:compile
@@ -110,22 +110,22 @@ Multi-task如无特殊需求，可以零配置，组件会根据系统环境自�
 ```
 ### 4.1.3 配置服务地址及本地服务端口
 若选用multi-engine模块，需配置task服务地址及本机暴露的接口，相关配置如下：
-
+```xml
 <bean name="endpointSupervisor" class="com.baidu.unbiz.multiengine.endpoint.supervisor.DefaultEndpointSupervisor"
       init-method="init" destroy-method="stop">
     <property name="serverHost" value="127.0.0.1:8801;127.0.0.2:8802"/>
     <property name="exportPort" value="8801"/>
 </bean>
-
+```
 其中，serverHost为集群所有机器的ip和端口（含本机）。exportPort为本机器实例对外暴露的接口。缺省的终端管理DefaultEndpointSupervisor是通过heartbeat和gossip同步集群信息的。
 ### 4.1.4 Cluster-support配置
 若选用cluster-support模块，需配置ClusterEndpointSupervisor和zoo.cfg，相关配置如下：
-
+```xml
    <bean name="endpointSupervisor" class="com.baidu.unbiz.multiengine.cluster.endpoint.supervisor.ClusterEndpointSupervisor"
       init-method="init" destroy-method="stop">
     <property name="exportPort" value="8801;8802"/>
 </bean>
-
+```
 
 tickTime=2000
 initLimit=10
@@ -137,13 +137,15 @@ server.1=localhost:2888:3888
 
 ### 4.1.4 配置logback
 Multi-engine推荐使用logback作为日志组件，在logback.xml中加入如下配置，默认level=”INFO”，如想打开multi-engine的debug模式可以设置level=”DEBUG”。
-
+```xml
 	<logger name="com.baidu.unbiz.multiengine" level="INFO" additivity="true">
 	</logger> 
+```
 ## 4.2 应用方业务开发
 应用方demo代码，可以参考各模块的test目录：com.baidu.unbiz.*.demo.test。
 ### 4.2.1 service上通过注解定义task
 1、在普通service类上打@TaskService注解，在需要定义为并行组件的方法上打@TaskBean注解，其中属性为task的名称。即完成并行task的定义。
+```java
 @TaskService
 public class DevicePlanStatServiceImpl implements DevicePlanStatService {
   @TaskBean("deviceStatFetcher")
@@ -158,8 +160,9 @@ public class DevicePlanStatServiceImpl implements DevicePlanStatService {
         return this.mockList2();
     }
 }
-
+```
 2、除注解定义方式外，还可以显示通过实现接口的方式定义并行task。
+```java
 @Service
 public class ExplicitDefTask 
     implements Taskable<List<DeviceViewItem>> {
@@ -172,9 +175,10 @@ public class ExplicitDefTask
         return null;
     }
 }
+```
 ### 4.2.2 应用定义的task并行处理
 并行task定义完成后，上层应用代码示例如下：
-
+```java
  @Resource(name = "simpleParallelExePool")
     private ParallelExePool parallelExePool;
 
@@ -192,11 +196,11 @@ public class ExplicitDefTask
         Assert.notEmpty(stat);
         Assert.notEmpty(uv);
     }
-
+```
 此处，deviceStatFetcher、deviceUvFetcher两个task会并行执行，本质上是隐式执行了DevicePlanStatServiceImpl的被@TaskBean注解的两个方法。
 ### 4.2.3 Fork-Join模式支持
 对于同构计算，multi-task 、multi-engine非常友好地支持了Fork-Join，示例代码如下：
-
+```java
 public void testParallelForkJoinFetch() {
     TaskPair taskPair = new TaskPair("deviceStatFetcher", new DeviceRequest()));
 
@@ -225,14 +229,15 @@ public void testParallelForkJoinFetch() {
     List<DeviceViewItem> result = parallelExePool.submit(taskPair, forkJoin);
     Assert.notEmpty(result);
 }
+```
 ### 4.2.4 ThreadLocal支持
 Multi-task的执行task缺省情况下会忽略ThreadLocal，如果需要用ThreadLocal进行参数传递，可以做如下配置：
-
+```java
 TaskContext.attachThreadLocal(MyThreadLocal.instance());
-
+```
 ### 4.2.5分布式Task执行
 以上示例代码均是单机多线程执行，若要分布式多进程执行，只需用new DisTaskPair()替代new TaskPair()即可。单机与分布式共享一套API，并且可以混合执行（既有TaskPair又有DisTaskPair）。 
-
+```java
     @Resource(name = "distributedParallelExePool")
     private ParallelExePool parallelExePool;
 
@@ -250,7 +255,7 @@ TaskContext.attachThreadLocal(MyThreadLocal.instance());
         Assert.notEmpty(stat);
         Assert.notEmpty(uv);
     }
-
+```
 ## 5.1最佳实践
 * 1)	业务场景为单机并行处理，则只引入multi-task组件。
 * 2)	业务场景为分布式并行处理，则建议multi-task、multi-engine、cluster-support一起使用。
