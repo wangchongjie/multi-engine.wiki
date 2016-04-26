@@ -36,9 +36,8 @@ Multi-engine组件是multi-task的功能扩展，为分布式版的multi-task组
 Cluster-support组件是multi-engine的功能扩展，为multi-engine提供第三方元信息管理支持。可替代multi-engine原生的gossip信息同步。Cluster-support默认的分布式元信息管理是由Zookeeper实现的，用户也可自定义其它实现方式。以上3个组件一起使用时，需配置元信息管理的Zookeeper集群。 
 
 以上3个组件为预实现的组件，设计思路为可插拔、插件化支持。用户也可根据需求扩展已有组件。
-2.	设计架构
+## 2.	设计架构
 广义上的Multi-Engine采用插件化的设计，由multi-task、multi-engine、cluster-support三个组件构成。各组件对应主要职责划分如下：
-
 
 以上组件有3种使用方式：
 * 	Only multi-task：实现单机多线程版本的多任务并行处理。
