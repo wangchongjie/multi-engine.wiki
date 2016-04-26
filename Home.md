@@ -95,19 +95,19 @@ Cluster-support组件是multi-engine的功能扩展，为multi-engine提供第�
 Multi-engine、cluster-support的依赖Jar不一一列举，可以mvn dependency:tree命令分析。
 ### 4.1.2 配置线程资源
 Multi-task如无特殊需求，可以零配置，组件会根据系统环境自动设置相关变量。如需自定义指定，可参考配置如下：
+```xml
+ <bean name="xmlThreadPoolConfig" class="com.baidu.unbiz.multitask.constants.XmlThreadPoolConfig">
+     <property name="coreTaskNum" value="12"/>
+     <property name="maxTaskNum" value="22"/>
+     <property name="maxCacheTaskNum" value="4"/>
+     <property name="queueFullSleepTime" value="10"/>
+     <property name="taskTimeoutMillSeconds" value="5000"/>
+ </bean>
 
-> <bean name="xmlThreadPoolConfig" class="com.baidu.unbiz.multitask.constants.XmlThreadPoolConfig">
->     <property name="coreTaskNum" value="12"/>
->     <property name="maxTaskNum" value="22"/>
->     <property name="maxCacheTaskNum" value="4"/>
->     <property name="queueFullSleepTime" value="10"/>
->     <property name="taskTimeoutMillSeconds" value="5000"/>
-> </bean>
-
-> <bean name="simpleParallelExePool" class="com.baidu.unbiz.multitask.task.SimpleParallelExePool">
->     <constructor-arg ref="xmlThreadPoolConfig"/>
-> </bean>
-
+ <bean name="simpleParallelExePool" class="com.baidu.unbiz.multitask.task.SimpleParallelExePool">
+     <constructor-arg ref="xmlThreadPoolConfig"/>
+ </bean>
+```
 ### 4.1.3 配置服务地址及本地服务端口
 若选用multi-engine模块，需配置task服务地址及本机暴露的接口，相关配置如下：
 
@@ -283,4 +283,3 @@ n:   并行处理结点个数
 n→∞,极限加速比为1/（1-a）
 
 例：若串行代码占整个代码的25%，则并行处理的总体性能不可能超过4。
-
